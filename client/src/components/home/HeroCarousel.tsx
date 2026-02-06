@@ -126,6 +126,9 @@ const HeroCarousel = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
+  const activePrevIndex = (currentSlide - 1 + slides.length) % slides.length;
+  const activeNextIndex = (currentSlide + 1) % slides.length;
+
   return (
     <div
       className="relative w-full max-w-[1440px] mx-auto overflow-hidden group bg-[#FCF2E7] h-auto min-h-[600px] md:h-[748px]"
@@ -133,11 +136,16 @@ const HeroCarousel = () => {
       onMouseLeave={() => setIsPaused(false)}
     >
       {slides.map((slide, index) => {
+        // Optimization: Only render current, previous, and next slides
+        if (index !== currentSlide && index !== activePrevIndex && index !== activeNextIndex) {
+          return null;
+        }
+
         let position = "translate-x-full opacity-0";
         if (index === currentSlide) {
           position = "translate-x-0 opacity-100 z-10";
-        } else if (index === (currentSlide - 1 + slides.length) % slides.length) {
-           position = "-translate-x-full opacity-0 z-0";
+        } else if (index === activePrevIndex) {
+          position = "-translate-x-full opacity-0 z-0";
         }
 
         return (
