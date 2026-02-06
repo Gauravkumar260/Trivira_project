@@ -1,7 +1,10 @@
 const jwt = require('jsonwebtoken');
+const NodeCache = require('node-cache');
 const asyncHandler = require('./asyncHandler');
 const User = require('../models/User');
 const AppError = require('../utils/appError');
+
+const userCache = new NodeCache({ stdTTL: 60 }); // Cache user sessions for 60 seconds
 
 // Why: Protect routes that require authentication.
 // Verify the JWT and attach the user object to the request.
@@ -17,8 +20,22 @@ const protect = asyncHandler(async (req, res, next) => {
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      // Fetch user and attach to request. Exclude password.
-      req.user = await User.findById(decoded.id).select('-password');
+      // Check cache for user session
+      const cachedUser = userCache.get(decoded.id);
+
+      if (cachedUser !== undefined) {
+        // Cache hit
+        req.user = cachedUser ? User.hydrate(cachedUser) : null;
+      } else {
+        // Fetch user and attach to request. Exclude password.
+        // Use .lean() for faster performance (returns plain object instead of Mongoose document)
+        const user = await User.findById(decoded.id).select('-password').lean();
+
+        // Cache the user object (or null if not found)
+        userCache.set(decoded.id, user || null);
+
+        req.user = user ? User.hydrate(user) : null;
+      }
 
       next();
     } catch (error) {
