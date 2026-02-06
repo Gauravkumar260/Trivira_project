@@ -6,8 +6,12 @@ const {
   createProduct,
 } = require('../controllers/productController');
 const { protect, admin } = require('../middlewares/authMiddleware');
+const { validateProduct, handleValidationErrors } = require('../middlewares/validationMiddleware');
 
-router.route('/').get(getProducts).post(protect, admin, createProduct);
+router
+  .route('/')
+  .get(getProducts)
+  .post(protect, admin, validateProduct, handleValidationErrors, createProduct);
 router.route('/:id').get(getProductById);
 
 module.exports = router;

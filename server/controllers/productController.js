@@ -21,12 +21,11 @@ const getProductById = asyncHandler(async (req, res) => {
 // @route   POST /api/products
 // @access  Private/Admin
 const createProduct = asyncHandler(async (req, res) => {
-    // In a real app, validation should happen here or in a middleware like express-validator
-    const product = await productService.createProduct({
-        ...req.body,
-        user: req.user._id
-    });
-    res.status(201).json(product);
+  const product = await productService.createProduct({
+    ...req.body,
+    user: req.user._id,
+  });
+  res.status(201).json(product);
 });
 
 module.exports = {
