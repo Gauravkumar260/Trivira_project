@@ -8,11 +8,36 @@ export interface CreateReviewData {
   comment: string;
 }
 
+const STORAGE_KEY = 'trivira_reviews';
+
 // Simulate network delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const getStoredReviews = (): Review[] | null => {
+  if (typeof window === 'undefined') return null;
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) return null;
+  try {
+    return JSON.parse(stored);
+  } catch (e) {
+    console.error('Failed to parse reviews from local storage', e);
+    return null;
+  }
+};
+
+const setStoredReviews = (reviews: Review[]) => {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+};
+
 export const getReviews = async (): Promise<Review[]> => {
   await delay(500); // Simulate loading
+
+  const stored = getStoredReviews();
+  if (stored) {
+    return stored;
+  }
+
   // Return a copy to avoid mutation issues if we were manipulating it in memory
   return [...mockReviews];
 };
@@ -25,8 +50,9 @@ export const createReview = async (data: CreateReviewData): Promise<Review> => {
     createdAt: new Date().toISOString(),
   };
   
-  // In a real mock server, we'd push to mockReviews, but imports are read-only.
-  // We'll just return it to simulate success for the UI.
-  // If we wanted persistent mock data, we'd need a different state management or localStorage.
+  const currentReviews = getStoredReviews() || [...mockReviews];
+  const updatedReviews = [...currentReviews, newReview];
+  setStoredReviews(updatedReviews);
+
   return newReview;
 };
