@@ -46,7 +46,7 @@ const CartPage: React.FC = () => {
               <div key={item._id} className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-6 items-center">
 
                 <div className="w-24 h-24 bg-[#FCF2E7] rounded-xl flex items-center justify-center shrink-0 relative">
-                  <Image src={item.image || ''} alt={item.name} fill className="object-contain p-2" />
+                  <Image src={item.image || ''} alt={item.name || 'Product Image'} fill className="object-contain p-2" />
                 </div>
 
                 <div className="flex-1 flex flex-col sm:flex-row justify-between w-full gap-4 sm:gap-0">
